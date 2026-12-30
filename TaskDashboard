@@ -1,0 +1,870 @@
+App.js
+
+jsx
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [taskName, setTaskName] = useState("");
+
+  const [priority, setPriority] = useState("Medium");
+
+  const [tasks, setTasks] = useState([
+    {
+      id: 1,
+      name: "Complete React assignment",
+      priority: "High",
+      completed: true
+    },
+    {
+      id: 2,
+      name: "Study JavaScript",
+      priority: "Medium",
+      completed: false
+    },
+    {
+      id: 3,
+      name: "Prepare project report",
+      priority: "High",
+      completed: true
+    },
+    {
+      id: 4,
+      name: "Practice CSS styling",
+      priority: "Low",
+      completed: false
+    },
+    {
+      id: 5,
+      name: "Revise HTML concepts",
+      priority: "Medium",
+      completed: false
+    }
+  ]);
+
+  const [filter, setFilter] = useState("All");
+
+  const [error, setError] = useState("");
+
+  // Calculate task statistics
+
+  const totalTasks = tasks.length;
+
+  const completedTasks = tasks.filter(
+    task => task.completed
+  ).length;
+
+  const pendingTasks = tasks.filter(
+    task => !task.completed
+  ).length;
+
+  const completionPercentage =
+    totalTasks === 0
+      ? 0
+      : (completedTasks / totalTasks) * 100;
+
+  // Add new task
+
+  const handleAddTask = (e) => {
+
+    e.preventDefault();
+
+    if (!taskName.trim()) {
+      setError("Please enter a task name.");
+      return;
+    }
+
+    const newTask = {
+      id: Date.now(),
+      name: taskName.trim(),
+      priority: priority,
+      completed: false
+    };
+
+    setTasks(previousTasks => [
+      ...previousTasks,
+      newTask
+    ]);
+
+    setTaskName("");
+    setPriority("Medium");
+    setError("");
+  };
+
+  // Complete or uncomplete a task
+
+  const handleToggleTask = (id) => {
+
+    setTasks(previousTasks =>
+      previousTasks.map(task =>
+        task.id === id
+          ? { ...task, completed: !task.completed }
+          : task
+      )
+    );
+
+  };
+
+  // Delete task
+
+  const handleDeleteTask = (id) => {
+
+    setTasks(previousTasks =>
+      previousTasks.filter(task => task.id !== id)
+    );
+
+  };
+
+  // Filter tasks
+
+  const filteredTasks = tasks.filter(task => {
+
+    if (filter === "Completed") {
+      return task.completed;
+    }
+
+    if (filter === "Pending") {
+      return !task.completed;
+    }
+
+    return true;
+
+  });
+
+  // Clear completed tasks
+
+  const handleClearCompleted = () => {
+
+    setTasks(previousTasks =>
+      previousTasks.filter(task => !task.completed)
+    );
+
+  };
+
+  return (
+
+    <div className="dashboard-container">
+
+      <div className="dashboard-wrapper">
+
+        <header className="dashboard-header">
+
+          <h1>My Task Dashboard</h1>
+
+          <p>
+            Organize your daily activities and
+            track your productivity.
+          </p>
+
+        </header>
+
+        {/* Statistics */}
+
+        <section className="stats-section">
+
+          <div className="stat-card total-card">
+
+            <h2>{totalTasks}</h2>
+
+            <p>Total Tasks</p>
+
+          </div>
+
+          <div className="stat-card completed-card">
+
+            <h2>{completedTasks}</h2>
+
+            <p>Completed</p>
+
+          </div>
+
+          <div className="stat-card pending-card">
+
+            <h2>{pendingTasks}</h2>
+
+            <p>Pending</p>
+
+          </div>
+
+        </section>
+
+        {/* Progress */}
+
+        <section className="progress-section">
+
+          <div className="progress-heading">
+
+            <h2>Task Completion Progress</h2>
+
+            <span>
+              {completionPercentage.toFixed(1)}%
+            </span>
+
+          </div>
+
+          <div className="progress-bar">
+
+            <div
+              className="progress-fill"
+              style={{
+                width: completionPercentage + "%"
+              }}
+            ></div>
+
+          </div>
+
+          <p>
+            You have completed {completedTasks} out of {totalTasks} tasks.
+          </p>
+
+        </section>
+
+        {/* Add Task */}
+
+        <section className="add-task-section">
+
+          <h2>Add New Task</h2>
+
+          <form onSubmit={handleAddTask}>
+
+            <div className="input-group">
+
+              <input
+                type="text"
+                placeholder="Enter your task..."
+                value={taskName}
+                onChange={(e) => setTaskName(e.target.value)}
+              />
+
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+
+              </select>
+
+              <button type="submit" className="add-task-btn">
+                Add Task
+              </button>
+
+            </div>
+
+          </form>
+
+          {error && (
+            <p className="error-message">{error}</p>
+          )}
+
+        </section>
+
+        {/* Task List */}
+
+        <section className="task-list-section">
+
+          <div className="task-heading">
+
+            <h2>My Tasks</h2>
+
+            <span>{totalTasks} Tasks</span>
+
+          </div>
+
+          {/* Filters */}
+
+          <div className="filter-buttons">
+
+            <button
+              className={filter === "All" ? "active-filter" : ""}
+              onClick={() => setFilter("All")}
+            >
+              All
+            </button>
+
+            <button
+              className={filter === "Pending" ? "active-filter" : ""}
+              onClick={() => setFilter("Pending")}
+            >
+              Pending
+            </button>
+
+            <button
+              className={filter === "Completed" ? "active-filter" : ""}
+              onClick={() => setFilter("Completed")}
+            >
+              Completed
+            </button>
+
+          </div>
+
+          {filteredTasks.length === 0 ? (
+
+            <div className="empty-message">
+              No tasks found.
+            </div>
+
+          ) : (
+
+            <div className="task-list">
+
+              {filteredTasks.map((task, index) => (
+
+                <div
+                  className={
+                    task.completed
+                      ? "task-item completed-task"
+                      : "task-item"
+                  }
+                  key={task.id}
+                >
+
+                  <div className="task-info">
+
+                    <span className="task-number">
+                      {index + 1}
+                    </span>
+
+                    <div className="task-details">
+
+                      <h3>{task.name}</h3>
+
+                      <span
+                        className={
+                          "priority-badge " +
+                          task.priority.toLowerCase()
+                        }
+                      >
+                        {task.priority} Priority
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                  <div className="task-actions">
+
+                    <button
+                      className={
+                        task.completed
+                          ? "undo-btn"
+                          : "complete-btn"
+                      }
+                      onClick={() => handleToggleTask(task.id)}
+                    >
+                      {task.completed ? "Undo" : "Complete"}
+                    </button>
+
+                    <button
+                      className="delete-btn"
+                      onClick={() => handleDeleteTask(task.id)}
+                    >
+                      Delete
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          )}
+
+          <button
+            className="clear-btn"
+            onClick={handleClearCompleted}
+            disabled={completedTasks === 0}
+          >
+            Clear Completed Tasks
+          </button>
+
+        </section>
+
+        <footer className="dashboard-footer">
+
+          Task List Dashboard | React Application
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+
+}
+
+export default App;
+Step 3: App.css
+Open src/App.css, delete all existing code and paste:
+
+
+css
+
+.dashboard-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #071B12,
+    #103B27,
+    #185536
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.dashboard-wrapper {
+  width: 100%;
+  max-width: 950px;
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+  color: #A7F3C0;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.dashboard-header p {
+  color: #A8CDB5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Statistics */
+
+.stats-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  padding: 23px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px solid #397B55;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.stat-card p {
+  font-size: 13px;
+}
+
+.total-card {
+  background: #17442E;
+  color: #D1FAE5;
+}
+
+.completed-card {
+  background: #205C3B;
+  color: #BBF7D0;
+}
+
+.pending-card {
+  background: #354B2D;
+  color: #D9F99D;
+}
+
+/* Progress */
+
+.progress-section {
+  background: #102F20;
+  border: 1px solid #286447;
+  border-radius: 13px;
+  padding: 23px;
+  margin-bottom: 22px;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.progress-heading h2 {
+  color: #D1FAE5;
+  font-size: 17px;
+}
+
+.progress-heading span {
+  color: #86EFAC;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: #24533B;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #16A34A,
+    #A7F3C0
+  );
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.progress-section p {
+  color: #A8CDB5;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* Add Task */
+
+.add-task-section,
+.task-list-section {
+  background: #10291C;
+  border: 1px solid #286447;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+.add-task-section h2,
+.task-heading h2 {
+  color: #A7F3C0;
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+}
+
+.input-group input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  background: #17442E;
+  border: 1px solid #397B55;
+  border-radius: 8px;
+  outline: none;
+  color: #F0FDF4;
+  font-size: 14px;
+}
+
+.input-group input::placeholder {
+  color: #A8CDB5;
+}
+
+.input-group input:focus {
+  border-color: #86EFAC;
+}
+
+.input-group select {
+  padding: 12px;
+  background: #17442E;
+  border: 1px solid #397B55;
+  border-radius: 8px;
+  color: #D1FAE5;
+  outline: none;
+}
+
+.input-group select option {
+  background: #17442E;
+}
+
+.add-task-btn {
+  padding: 12px 18px;
+  background: #15803D;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.add-task-btn:hover {
+  background: #86EFAC;
+  color: #0B2118;
+}
+
+.error-message {
+  color: #FCA5A5;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* Task List */
+
+.task-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.task-heading h2 {
+  margin-bottom: 0;
+}
+
+.task-heading span {
+  color: #A7F3C0;
+  background: #17442E;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-buttons button {
+  background: #17442E;
+  color: #C7E9D2;
+  border: 1px solid #397B55;
+  border-radius: 7px;
+  padding: 9px 18px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.filter-buttons button:hover,
+.filter-buttons button.active-filter {
+  background: #86EFAC;
+  color: #103B27;
+  border-color: #86EFAC;
+  font-weight: bold;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  background: #17442E;
+  border: 1px solid #397B55;
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.completed-task {
+  opacity: 0.75;
+}
+
+.task-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.task-number {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #286447;
+  color: #D1FAE5;
+  border-radius: 8px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.task-details h3 {
+  color: #ECFDF5;
+  font-size: 14px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.completed-task .task-details h3 {
+  text-decoration: line-through;
+  color: #A8CDB5;
+}
+
+.priority-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.high {
+  background: #63352D;
+  color: #FDBBA9;
+}
+
+.medium {
+  background: #594A25;
+  color: #FDE68A;
+}
+
+.low {
+  background: #24563B;
+  color: #BBF7D0;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.task-actions button {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.complete-btn {
+  background: #15803D;
+  color: white;
+}
+
+.undo-btn {
+  background: #A16207;
+  color: white;
+}
+
+.delete-btn {
+  background: #991B1B;
+  color: white;
+}
+
+.complete-btn:hover,
+.undo-btn:hover,
+.delete-btn:hover {
+  opacity: 0.8;
+}
+
+.clear-btn {
+  margin-top: 20px;
+  padding: 11px 16px;
+  background: #285C3E;
+  color: #D1FAE5;
+  border: 1px solid #397B55;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.clear-btn:hover:not(:disabled) {
+  background: #86EFAC;
+  color: #103B27;
+}
+
+.clear-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.empty-message {
+  background: #17442E;
+  color: #A8CDB5;
+  padding: 25px;
+  text-align: center;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.dashboard-footer {
+  text-align: center;
+  color: #A8CDB5;
+  font-size: 12px;
+  padding: 15px 0;
+}
+
+/* Responsive Design */
+
+@media (max-width: 750px) {
+  .input-group {
+    flex-direction: column;
+  }
+
+  .task-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .stats-section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 25px;
+  }
+
+  .add-task-section,
+  .task-list-section,
+  .progress-section {
+    padding: 18px;
+  }
+}
+Step 4: index.css
+Open src/index.css, delete everything and paste:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #071B12;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
