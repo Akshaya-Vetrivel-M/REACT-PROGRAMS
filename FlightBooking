@@ -1,0 +1,814 @@
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [passengerName, setPassengerName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [travelDate, setTravelDate] = useState("");
+  const [passengers, setPassengers] = useState("1");
+  const [travelClass, setTravelClass] = useState("Economy");
+
+  const [booking, setBooking] = useState(null);
+
+  const today = new Date().toISOString().split("T")[0];
+
+  const cities = [
+    "Chennai",
+    "Mumbai",
+    "Delhi",
+    "Bangalore",
+    "Hyderabad",
+    "Kolkata",
+    "Coimbatore",
+    "Pune"
+  ];
+
+  // Calculate ticket price
+
+  const calculatePrice = () => {
+
+    const basePrice = 3500;
+
+    const classPrice = {
+      Economy: 1,
+      Business: 2,
+      First: 3
+    };
+
+    return basePrice *
+      classPrice[travelClass] *
+      Number(passengers);
+
+  };
+
+  // Book Flight using JavaScript Dialog Boxes
+
+  const handleBooking = (e) => {
+
+    e.preventDefault();
+
+    if (
+      !passengerName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !from ||
+      !to ||
+      !travelDate
+    ) {
+
+      alert("Please fill in all the required details.");
+
+      return;
+    }
+
+    if (from === to) {
+
+      alert("Departure and destination cities cannot be the same.");
+
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+      alert("Please enter a valid email address.");
+
+      return;
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+
+      alert("Please enter a valid 10-digit phone number.");
+
+      return;
+    }
+
+    if (travelDate < today) {
+
+      alert("Please select a future travel date.");
+
+      return;
+    }
+
+    // Confirmation Dialog
+
+    const confirmBooking = window.confirm(
+      "Are you sure you want to book your flight?\n\n" +
+      "Passenger: " + passengerName +
+      "\nFrom: " + from +
+      "\nTo: " + to +
+      "\nTravel Date: " + travelDate +
+      "\nPassengers: " + passengers +
+      "\nClass: " + travelClass +
+      "\nTotal Amount: Rs. " + calculatePrice()
+    );
+
+    if (!confirmBooking) {
+
+      alert("Your booking has been cancelled.");
+
+      return;
+    }
+
+    // Prompt Dialog
+
+    const paymentMethod = window.prompt(
+      "Enter your preferred payment method:\n" +
+      "1. UPI\n" +
+      "2. Credit Card\n" +
+      "3. Debit Card\n" +
+      "4. Net Banking"
+    );
+
+    if (!paymentMethod || !paymentMethod.trim()) {
+
+      alert("Booking cancelled. Payment method was not provided.");
+
+      return;
+    }
+
+    // Generate ticket
+
+    const ticket = {
+
+      ticketId: "FL" + Date.now().toString().slice(-7),
+
+      passengerName,
+      email,
+      phone,
+      from,
+      to,
+      travelDate,
+      passengers,
+      travelClass,
+      paymentMethod: paymentMethod.trim(),
+      totalPrice: calculatePrice()
+
+    };
+
+    setBooking(ticket);
+
+    alert(
+      "Congratulations! Your flight booking is confirmed.\n\n" +
+      "Ticket ID: " + ticket.ticketId +
+      "\nPassenger: " + ticket.passengerName +
+      "\nFrom: " + ticket.from +
+      "\nTo: " + ticket.to +
+      "\nTotal Amount: Rs. " + ticket.totalPrice
+    );
+
+  };
+
+  // Reset booking
+
+  const handleReset = () => {
+
+    const confirmReset = window.confirm(
+      "Are you sure you want to reset the form?"
+    );
+
+    if (confirmReset) {
+
+      setPassengerName("");
+      setEmail("");
+      setPhone("");
+      setFrom("");
+      setTo("");
+      setTravelDate("");
+      setPassengers("1");
+      setTravelClass("Economy");
+      setBooking(null);
+
+      alert("Form has been reset successfully.");
+
+    }
+
+  };
+
+  return (
+
+    <div className="flight-container">
+
+      <div className="flight-wrapper">
+
+        <header className="flight-header">
+
+          <h1>Flight Ticket Booking</h1>
+
+          <p>
+            Book your journey with a simple and convenient
+            flight reservation system.
+          </p>
+
+        </header>
+
+        <section className="booking-card">
+
+          <div className="card-heading">
+
+            <h2>Passenger Information</h2>
+
+            <p>Enter your details to book your flight.</p>
+
+          </div>
+
+          <form onSubmit={handleBooking}>
+
+            <div className="form-group">
+
+              <label>Passenger Name</label>
+
+              <input
+                type="text"
+                placeholder="Enter passenger name"
+                value={passengerName}
+                onChange={(e) =>
+                  setPassengerName(e.target.value)
+                }
+                required
+              />
+
+            </div>
+
+            <div className="form-row">
+
+              <div className="form-group">
+
+                <label>Email Address</label>
+
+                <input
+                  type="email"
+                  placeholder="Enter email"
+                  value={email}
+                  onChange={(e) =>
+                    setEmail(e.target.value)
+                  }
+                  required
+                />
+
+              </div>
+
+              <div className="form-group">
+
+                <label>Phone Number</label>
+
+                <input
+                  type="tel"
+                  placeholder="10-digit number"
+                  value={phone}
+                  onChange={(e) =>
+                    setPhone(e.target.value)
+                  }
+                  maxLength="10"
+                  required
+                />
+
+              </div>
+
+            </div>
+
+            <div className="form-row">
+
+              <div className="form-group">
+
+                <label>Departure City</label>
+
+                <select
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                  required
+                >
+
+                  <option value="">Select departure</option>
+
+                  {cities.map(city => (
+
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+
+                  ))}
+
+                </select>
+
+              </div>
+
+              <div className="form-group">
+
+                <label>Destination City</label>
+
+                <select
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  required
+                >
+
+                  <option value="">Select destination</option>
+
+                  {cities.map(city => (
+
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+
+                  ))}
+
+                </select>
+
+              </div>
+
+            </div>
+
+            <div className="form-row">
+
+              <div className="form-group">
+
+                <label>Travel Date</label>
+
+                <input
+                  type="date"
+                  min={today}
+                  value={travelDate}
+                  onChange={(e) =>
+                    setTravelDate(e.target.value)
+                  }
+                  required
+                />
+
+              </div>
+
+              <div className="form-group">
+
+                <label>Number of Passengers</label>
+
+                <select
+                  value={passengers}
+                  onChange={(e) =>
+                    setPassengers(e.target.value)
+                  }
+                >
+
+                  <option value="1">1 Passenger</option>
+                  <option value="2">2 Passengers</option>
+                  <option value="3">3 Passengers</option>
+                  <option value="4">4 Passengers</option>
+                  <option value="5">5 Passengers</option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Travel Class</label>
+
+              <select
+                value={travelClass}
+                onChange={(e) =>
+                  setTravelClass(e.target.value)
+                }
+              >
+
+                <option value="Economy">Economy Class</option>
+                <option value="Business">Business Class</option>
+                <option value="First">First Class</option>
+
+              </select>
+
+            </div>
+
+            <div className="price-section">
+
+              <p>Estimated Ticket Price</p>
+
+              <h2>
+                Rs. {calculatePrice().toLocaleString("en-IN")}
+              </h2>
+
+              <span>
+                Price is calculated based on passengers and class.
+              </span>
+
+            </div>
+
+            <div className="button-group">
+
+              <button
+                type="submit"
+                className="book-btn"
+              >
+                Book Flight
+              </button>
+
+              <button
+                type="button"
+                className="reset-btn"
+                onClick={handleReset}
+              >
+                Reset Form
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+
+        {/* Booking Confirmation */}
+
+        {booking && (
+
+          <section className="ticket-card">
+
+            <div className="ticket-heading">
+
+              <h2>Booking Confirmed</h2>
+
+              <p>Your ticket details are displayed below.</p>
+
+            </div>
+
+            <div className="ticket-id">
+
+              <span>Ticket Reference</span>
+
+              <h3>{booking.ticketId}</h3>
+
+            </div>
+
+            <div className="ticket-details">
+
+              <div>
+                <span>Passenger Name</span>
+                <h3>{booking.passengerName}</h3>
+              </div>
+
+              <div>
+                <span>Email</span>
+                <h3>{booking.email}</h3>
+              </div>
+
+              <div>
+                <span>Departure</span>
+                <h3>{booking.from}</h3>
+              </div>
+
+              <div>
+                <span>Destination</span>
+                <h3>{booking.to}</h3>
+              </div>
+
+              <div>
+                <span>Travel Date</span>
+                <h3>{booking.travelDate}</h3>
+              </div>
+
+              <div>
+                <span>Passengers</span>
+                <h3>{booking.passengers}</h3>
+              </div>
+
+              <div>
+                <span>Travel Class</span>
+                <h3>{booking.travelClass}</h3>
+              </div>
+
+              <div>
+                <span>Payment Method</span>
+                <h3>{booking.paymentMethod}</h3>
+              </div>
+
+            </div>
+
+            <div className="ticket-total">
+
+              Total Amount: Rs. {booking.totalPrice.toLocaleString("en-IN")}
+
+            </div>
+
+          </section>
+
+        )}
+
+        <footer className="flight-footer">
+
+          Flight Ticket Booking System | React Application
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+
+}
+
+export default App;
+
+App.css
+
+
+.flight-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #170D24,
+    #29153D,
+    #432354
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.flight-wrapper {
+  width: 100%;
+  max-width: 850px;
+}
+
+.flight-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.flight-header h1 {
+  color: #F5C8E7;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.flight-header p {
+  color: #C6A6D5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.booking-card,
+.ticket-card {
+  background: #241532;
+  border: 1px solid #704C86;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.card-heading {
+  margin-bottom: 25px;
+  border-bottom: 1px solid #56376D;
+  padding-bottom: 18px;
+}
+
+.card-heading h2,
+.ticket-heading h2 {
+  color: #F5C8E7;
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.card-heading p,
+.ticket-heading p {
+  color: #C6A6D5;
+  font-size: 13px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 19px;
+  flex: 1;
+  min-width: 0;
+}
+
+.form-group label {
+  color: #F1D8F0;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 13px;
+  background: #392448;
+  border: 1px solid #79558D;
+  border-radius: 8px;
+  color: #FFF0FA;
+  outline: none;
+  font-size: 14px;
+}
+
+.form-group input::placeholder {
+  color: #C5A8D1;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #F0A9D3;
+}
+
+.form-group select option {
+  background: #392448;
+  color: white;
+}
+
+.form-group input[type="date"] {
+  color-scheme: dark;
+}
+
+.form-row {
+  display: flex;
+  gap: 18px;
+}
+
+.price-section {
+  background: #392448;
+  border: 1px solid #79558D;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 10px 0 22px;
+  text-align: center;
+}
+
+.price-section p {
+  color: #D8B8E8;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.price-section h2 {
+  color: #F5C8E7;
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+.price-section span {
+  color: #C6A6D5;
+  font-size: 11px;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+}
+
+.book-btn,
+.reset-btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.book-btn {
+  background: #E9A9D1;
+  color: #321A3F;
+}
+
+.book-btn:hover {
+  background: #F7D6EA;
+}
+
+.reset-btn {
+  background: #573C6C;
+  color: #F5DDF0;
+}
+
+.reset-btn:hover {
+  background: #79558D;
+}
+
+/* Ticket Confirmation */
+
+.ticket-card {
+  border: 1px solid #D98BBB;
+}
+
+.ticket-heading {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.ticket-id {
+  background: #392448;
+  padding: 18px;
+  text-align: center;
+  border-radius: 9px;
+  margin-bottom: 22px;
+}
+
+.ticket-id span {
+  color: #C6A6D5;
+  font-size: 12px;
+}
+
+.ticket-id h3 {
+  color: #F5C8E7;
+  font-size: 22px;
+  margin-top: 7px;
+}
+
+.ticket-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.ticket-details > div {
+  background: #392448;
+  padding: 14px;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.ticket-details span {
+  color: #C6A6D5;
+  font-size: 11px;
+}
+
+.ticket-details h3 {
+  color: #F5DDF0;
+  font-size: 14px;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-total {
+  margin-top: 20px;
+  padding: 16px;
+  background: #593B5F;
+  color: #FFE0F1;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.flight-footer {
+  text-align: center;
+  color: #C6A6D5;
+  font-size: 12px;
+  padding: 15px 0;
+}
+
+@media (max-width: 600px) {
+
+  .flight-header h1 {
+    font-size: 25px;
+  }
+
+  .booking-card,
+  .ticket-card {
+    padding: 19px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .button-group {
+    flex-direction: column;
+  }
+
+  .ticket-details {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+index.css
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #170D24;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
