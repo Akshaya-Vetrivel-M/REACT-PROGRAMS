@@ -1,0 +1,559 @@
+App.js
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    course: "",
+    rating: "",
+    feedback: ""
+  });
+
+  const [feedbackList, setFeedbackList] = useState([]);
+
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.course ||
+      !formData.rating ||
+      !formData.feedback.trim()
+    ) {
+      setError("Please fill in all the fields.");
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(formData.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    const newFeedback = {
+      id: Date.now(),
+      ...formData
+    };
+
+    setFeedbackList([
+      newFeedback,
+      ...feedbackList
+    ]);
+
+    setFormData({
+      name: "",
+      email: "",
+      course: "",
+      rating: "",
+      feedback: ""
+    });
+
+    setError("");
+  };
+
+  const handleDelete = (id) => {
+    setFeedbackList(
+      feedbackList.filter(
+        (item) => item.id !== id
+      )
+    );
+  };
+
+  return (
+    <div className="feedback-container">
+
+      <div className="feedback-wrapper">
+
+        <header className="feedback-header">
+
+          <h1>Student Feedback Portal</h1>
+
+          <p>
+            Your feedback helps us improve the quality
+            of our education.
+          </p>
+
+        </header>
+
+        <div className="feedback-card">
+
+          <h2>Share Your Feedback</h2>
+
+          <p className="form-description">
+            Please complete the form below.
+          </p>
+
+          <form onSubmit={handleSubmit}>
+
+            <div className="form-group">
+
+              <label>Full Name</label>
+
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                value={formData.name}
+                onChange={handleChange}
+              />
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Email Address</label>
+
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter your email address"
+                value={formData.email}
+                onChange={handleChange}
+              />
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Select Course</label>
+
+              <select
+                name="course"
+                value={formData.course}
+                onChange={handleChange}
+              >
+
+                <option value="">Choose your course</option>
+                <option value="React JS">React JS</option>
+                <option value="Java Programming">Java Programming</option>
+                <option value="Python Programming">Python Programming</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Data Science">Data Science</option>
+
+              </select>
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Rate Your Experience</label>
+
+              <select
+                name="rating"
+                value={formData.rating}
+                onChange={handleChange}
+              >
+
+                <option value="">Select your rating</option>
+                <option value="Excellent">Excellent</option>
+                <option value="Very Good">Very Good</option>
+                <option value="Good">Good</option>
+                <option value="Average">Average</option>
+                <option value="Poor">Poor</option>
+
+              </select>
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Your Feedback</label>
+
+              <textarea
+                name="feedback"
+                placeholder="Write your feedback here..."
+                rows="5"
+                value={formData.feedback}
+                onChange={handleChange}
+              ></textarea>
+
+            </div>
+
+            {error && (
+              <p className="error-message">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className="submit-btn">
+              Submit Feedback
+            </button>
+
+          </form>
+
+        </div>
+
+        <div className="feedback-display">
+
+          <div className="display-header">
+
+            <h2>Submitted Feedback</h2>
+
+            <span className="feedback-count">
+              {feedbackList.length} Responses
+            </span>
+
+          </div>
+
+          {feedbackList.length === 0 ? (
+
+            <div className="empty-message">
+              No feedback submitted yet.
+            </div>
+
+          ) : (
+
+            feedbackList.map((item) => (
+
+              <div className="feedback-item" key={item.id}>
+
+                <div className="feedback-item-header">
+
+                  <div>
+                    <h3>{item.name}</h3>
+                    <p>{item.email}</p>
+                  </div>
+
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    Delete
+                  </button>
+
+                </div>
+
+                <div className="feedback-details">
+
+                  <p>
+                    <strong>Course:</strong> {item.course}
+                  </p>
+
+                  <p>
+                    <strong>Rating:</strong> {item.rating}
+                  </p>
+
+                  <p>
+                    <strong>Feedback:</strong> {item.feedback}
+                  </p>
+
+                </div>
+
+              </div>
+
+            ))
+
+          )}
+
+        </div>
+
+        <footer className="feedback-footer">
+          Student Feedback Portal | React Application
+        </footer>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default App;
+Step 3: App.css
+Open src/App.css, remove the existing code and paste:
+
+
+css
+
+.feedback-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #160914,
+    #301224,
+    #4A1935
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.feedback-wrapper {
+  width: 100%;
+  max-width: 750px;
+}
+
+.feedback-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.feedback-header h1 {
+  color: #F9A8D4;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.feedback-header p {
+  color: #D8A1BE;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.feedback-card {
+  background: #241322;
+  border: 1px solid #71334F;
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+}
+
+.feedback-card h2,
+.feedback-display h2 {
+  color: #FBCFE8;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.form-description {
+  color: #C99AB5;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #FCE7F3;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 13px;
+  background: #3B1A2C;
+  border: 1px solid #71334F;
+  border-radius: 8px;
+  outline: none;
+  color: #FFF1F2;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #C99AB5;
+}
+
+.form-group select option {
+  background: #3B1A2C;
+  color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #F472B6;
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.12);
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.error-message {
+  color: #FCA5A5;
+  background: #451B29;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: #DB2777;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.submit-btn:hover {
+  background: #F472B6;
+  color: #351027;
+}
+
+.feedback-display {
+  background: #241322;
+  border: 1px solid #71334F;
+  border-radius: 18px;
+  padding: 25px;
+  margin-top: 30px;
+}
+
+.display-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.display-header h2 {
+  margin-bottom: 0;
+}
+
+.feedback-count {
+  background: #54243F;
+  color: #FBCFE8;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.empty-message {
+  background: #3B1A2C;
+  color: #D8A1BE;
+  text-align: center;
+  padding: 25px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.feedback-item {
+  background: #351A2B;
+  border: 1px solid #71334F;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+.feedback-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  border-bottom: 1px solid #71334F;
+  padding-bottom: 13px;
+}
+
+.feedback-item-header h3 {
+  color: #FBCFE8;
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.feedback-item-header p {
+  color: #C99AB5;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.delete-btn {
+  background: #7F1D35;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #BE123C;
+}
+
+.feedback-details {
+  padding-top: 14px;
+}
+
+.feedback-details p {
+  color: #FCE7F3;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.feedback-details strong {
+  color: #F9A8D4;
+}
+
+.feedback-footer {
+  text-align: center;
+  color: #C99AB5;
+  font-size: 12px;
+  margin-top: 25px;
+  padding-bottom: 15px;
+}
+
+@media (max-width: 550px) {
+  .feedback-card {
+    padding: 20px;
+  }
+
+  .feedback-header h1 {
+    font-size: 25px;
+  }
+
+  .display-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+Step 4: index.css
+Open src/index.css and replace everything:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #160914;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
