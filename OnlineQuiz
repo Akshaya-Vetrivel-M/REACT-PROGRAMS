@@ -1,0 +1,486 @@
+App.js
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+  const questions = [
+    {
+      question: "Which language is used to create interactive web pages?",
+      options: ["HTML", "CSS", "JavaScript", "SQL"],
+      answer: "JavaScript"
+    },
+    {
+      question: "Which HTML tag is used to create a hyperlink?",
+      options: ["<link>", "<a>", "<href>", "<url>"],
+      answer: "<a>"
+    },
+    {
+      question: "Which property is used to change text color in CSS?",
+      options: ["font-style", "background", "color", "text-size"],
+      answer: "color"
+    },
+    {
+      question: "Which method is used to print output in the console?",
+      options: ["console.log()", "print()", "display()", "write()"],
+      answer: "console.log()"
+    },
+    {
+      question: "Which hook is used to manage state in React?",
+      options: ["useEffect", "useState", "useRef", "useMemo"],
+      answer: "useState"
+    }
+  ];
+
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (option) => {
+    setSelectedAnswer(option);
+  };
+
+  const handleNext = () => {
+    if (!selectedAnswer) {
+      alert("Please select an answer!");
+      return;
+    }
+
+    const isCorrect =
+      selectedAnswer === questions[currentQuestion].answer;
+
+    const updatedScore = isCorrect ? score + 20 : score;
+
+    setScore(updatedScore);
+
+    const updatedAnswers = [
+      ...answers,
+      {
+        question: questions[currentQuestion].question,
+        selected: selectedAnswer,
+        correct: questions[currentQuestion].answer,
+        isCorrect: isCorrect
+      }
+    ];
+
+    setAnswers(updatedAnswers);
+
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setSelectedAnswer("");
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const restartQuiz = () => {
+    setCurrentQuestion(0);
+    setSelectedAnswer("");
+    setScore(0);
+    setFinished(false);
+    setAnswers([]);
+  };
+
+  return (
+    <div className="quiz-container">
+
+      <div className="quiz-card">
+
+        <div className="quiz-header">
+          <div className="quiz-icon">QUIZ</div>
+          <h1>QuizMaster</h1>
+          <p>Test Your Knowledge</p>
+        </div>
+
+        {!finished ? (
+          <>
+            <div className="quiz-info">
+              <span>
+                Question {currentQuestion + 1} of {questions.length}
+              </span>
+
+              <span>Score: {score}</span>
+            </div>
+
+            <div className="progress-container">
+              <div
+                className="progress-bar"
+                style={{
+                  width:
+                    ((currentQuestion + 1) / questions.length) * 100 + "%"
+                }}
+              ></div>
+            </div>
+
+            <div className="question-section">
+              <h2>{questions[currentQuestion].question}</h2>
+
+              <div className="options-container">
+                {questions[currentQuestion].options.map(
+                  (option, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className={
+                        selectedAnswer === option
+                          ? "option selected"
+                          : "option"
+                      }
+                      onClick={() => handleAnswer(option)}
+                    >
+                      <span className="option-letter">
+                        {String.fromCharCode(65 + index)}
+                      </span>
+
+                      {option}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+
+            <button
+              className="next-btn"
+              onClick={handleNext}
+            >
+              {currentQuestion === questions.length - 1
+                ? "Finish Quiz"
+                : "Next Question"}
+            </button>
+          </>
+        ) : (
+          <div className="result-section">
+            <div className="result-icon">RESULT</div>
+
+            <h2>Quiz Completed!</h2>
+
+            <p className="result-subtitle">
+              Here is your performance summary.
+            </p>
+
+            <div className="score-box">
+              <p>Your Final Score</p>
+
+              <h1>{score} / 100</h1>
+
+              <p>
+                Correct Answers: {score / 20} / 5
+              </p>
+            </div>
+
+            <div className="answer-review">
+              <h3>Answer Review</h3>
+
+              {answers.map((item, index) => (
+                <div className="review-item" key={index}>
+                  <p>
+                    {index + 1}. {item.question}
+                  </p>
+
+                  <p className={item.isCorrect ? "correct" : "wrong"}>
+                    Your Answer: {item.selected}
+                  </p>
+
+                  {!item.isCorrect && (
+                    <p className="correct">
+                      Correct Answer: {item.correct}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <button
+              className="restart-btn"
+              onClick={restartQuiz}
+            >
+              Restart Quiz
+            </button>
+          </div>
+        )}
+
+        <div className="quiz-footer">
+          Quiz Application | React Project
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+export default App;
+2. App.css
+Replace everything in src/App.css with:
+
+
+css
+
+.quiz-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #07101F,
+    #10213D,
+    #17365D
+  );
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+}
+
+.quiz-card {
+  width: 100%;
+  max-width: 650px;
+  background: #101F35;
+  border: 1px solid #345274;
+  border-radius: 20px;
+  padding: 35px;
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.quiz-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.quiz-icon {
+  display: inline-block;
+  padding: 12px 22px;
+  background: #1D355C;
+  color: #93C5FD;
+  border-radius: 10px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
+}
+
+.quiz-header h1 {
+  color: #60A5FA;
+  font-size: 32px;
+}
+
+.quiz-header p {
+  color: #93C5FD;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.quiz-info {
+  display: flex;
+  justify-content: space-between;
+  color: #BFDBFE;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.progress-container {
+  width: 100%;
+  height: 8px;
+  background: #263C59;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #2563EB,
+    #60A5FA
+  );
+  border-radius: 20px;
+  transition: width 0.3s;
+}
+
+.question-section h2 {
+  color: #EFF6FF;
+  font-size: 21px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  background: #192D49;
+  color: #DBEAFE;
+  border: 1px solid #345274;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.option:hover {
+  background: #23446C;
+  border-color: #60A5FA;
+}
+
+.option.selected {
+  background: #174C76;
+  border: 2px solid #60A5FA;
+  color: #FFFFFF;
+}
+
+.option-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  background: #28517C;
+  color: #BFDBFE;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.next-btn,
+.restart-btn {
+  width: 100%;
+  padding: 15px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 10px;
+  background: #2563EB;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.next-btn:hover,
+.restart-btn:hover {
+  background: #60A5FA;
+  color: #07101F;
+  transform: translateY(-2px);
+}
+
+.result-section {
+  text-align: center;
+}
+
+.result-icon {
+  display: inline-block;
+  background: #1D355C;
+  color: #93C5FD;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.result-section h2 {
+  color: #93C5FD;
+}
+
+.result-subtitle {
+  color: #BFDBFE;
+  margin-top: 10px;
+}
+
+.score-box {
+  background: #192D49;
+  border: 1px solid #345274;
+  border-radius: 15px;
+  padding: 25px;
+  margin: 25px 0;
+  color: #BFDBFE;
+}
+
+.score-box h1 {
+  color: #60A5FA;
+  font-size: 40px;
+  margin: 12px 0;
+}
+
+.answer-review {
+  text-align: left;
+  margin-top: 25px;
+  color: #DBEAFE;
+}
+
+.answer-review h3 {
+  color: #60A5FA;
+  margin-bottom: 15px;
+}
+
+.review-item {
+  background: #192D49;
+  border: 1px solid #345274;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.review-item p {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.correct {
+  color: #4ADE80;
+}
+
+.wrong {
+  color: #FCA5A5;
+}
+
+.quiz-footer {
+  color: #93C5FD;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+@media (max-width: 500px) {
+  .quiz-card {
+    padding: 22px;
+  }
+
+  .question-section h2 {
+    font-size: 18px;
+  }
+}
+3. index.css
+Replace everything in src/index.css with:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #07101F;
+}
+
+button {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
