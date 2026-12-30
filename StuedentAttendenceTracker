@@ -1,0 +1,753 @@
+App.js
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [studentName, setStudentName] = useState("");
+
+  const [students, setStudents] = useState([
+    { id: 1, name: "Arun Kumar", status: "Present" },
+    { id: 2, name: "Priya", status: "Present" },
+    { id: 3, name: "Rahul", status: "Absent" },
+    { id: 4, name: "Sneha", status: "Present" },
+    { id: 5, name: "Karthik", status: "Present" }
+  ]);
+
+  const [error, setError] = useState("");
+
+  // Calculate attendance statistics
+
+  const totalStudents = students.length;
+
+  const presentStudents = students.filter(
+    student => student.status === "Present"
+  ).length;
+
+  const absentStudents = students.filter(
+    student => student.status === "Absent"
+  ).length;
+
+  const attendancePercentage =
+    totalStudents === 0
+      ? 0
+      : (presentStudents / totalStudents) * 100;
+
+  // Add new student
+
+  const handleAddStudent = (e) => {
+
+    e.preventDefault();
+
+    if (!studentName.trim()) {
+      setError("Please enter a student name.");
+      return;
+    }
+
+    const alreadyExists = students.some(
+      student =>
+        student.name.toLowerCase() ===
+        studentName.trim().toLowerCase()
+    );
+
+    if (alreadyExists) {
+      setError("This student already exists.");
+      return;
+    }
+
+    const newStudent = {
+      id: Date.now(),
+      name: studentName.trim(),
+      status: "Absent"
+    };
+
+    setStudents(previousStudents => [
+      ...previousStudents,
+      newStudent
+    ]);
+
+    setStudentName("");
+    setError("");
+  };
+
+  // Mark student present or absent
+
+  const handleStatusChange = (id, status) => {
+
+    setStudents(previousStudents =>
+      previousStudents.map(student =>
+        student.id === id
+          ? { ...student, status: status }
+          : student
+      )
+    );
+
+  };
+
+  // Remove student
+
+  const handleRemoveStudent = (id) => {
+
+    setStudents(previousStudents =>
+      previousStudents.filter(
+        student => student.id !== id
+      )
+    );
+
+  };
+
+  // Mark all students present
+
+  const handleMarkAllPresent = () => {
+
+    setStudents(previousStudents =>
+      previousStudents.map(student => ({
+        ...student,
+        status: "Present"
+      }))
+    );
+
+  };
+
+  // Reset attendance
+
+  const handleResetAttendance = () => {
+
+    setStudents(previousStudents =>
+      previousStudents.map(student => ({
+        ...student,
+        status: "Absent"
+      }))
+    );
+
+  };
+
+  return (
+
+    <div className="attendance-container">
+
+      <div className="attendance-wrapper">
+
+        <header className="attendance-header">
+
+          <h1>Student Attendance Tracker</h1>
+
+          <p>
+            Manage student attendance easily and efficiently.
+          </p>
+
+        </header>
+
+        <section className="summary-section">
+
+          <div className="summary-card total-card">
+
+            <h3>Total Students</h3>
+
+            <p>{totalStudents}</p>
+
+          </div>
+
+          <div className="summary-card present-card">
+
+            <h3>Present</h3>
+
+            <p>{presentStudents}</p>
+
+          </div>
+
+          <div className="summary-card absent-card">
+
+            <h3>Absent</h3>
+
+            <p>{absentStudents}</p>
+
+          </div>
+
+        </section>
+
+        <section className="percentage-card">
+
+          <div className="percentage-heading">
+
+            <h2>Attendance Percentage</h2>
+
+            <span>{attendancePercentage.toFixed(1)}%</span>
+
+          </div>
+
+          <div className="progress-track">
+
+            <div
+              className="progress-fill"
+              style={{
+                width: attendancePercentage + "%"
+              }}
+            ></div>
+
+          </div>
+
+          <p>
+            {presentStudents} out of {totalStudents} students are present.
+          </p>
+
+        </section>
+
+        <section className="add-student-section">
+
+          <h2>Add New Student</h2>
+
+          <form onSubmit={handleAddStudent}>
+
+            <input
+              type="text"
+              placeholder="Enter student name"
+              value={studentName}
+              onChange={(e) => setStudentName(e.target.value)}
+            />
+
+            <button type="submit" className="add-btn">
+              Add Student
+            </button>
+
+          </form>
+
+          {error && (
+            <p className="error-message">{error}</p>
+          )}
+
+        </section>
+
+        <section className="attendance-list-section">
+
+          <div className="list-heading">
+
+            <h2>Student Attendance List</h2>
+
+            <span>{totalStudents} Students</span>
+
+          </div>
+
+          {students.length === 0 ? (
+
+            <div className="empty-message">
+              No students added yet.
+            </div>
+
+          ) : (
+
+            <div className="student-list">
+
+              {students.map((student, index) => (
+
+                <div className="student-row" key={student.id}>
+
+                  <div className="student-info">
+
+                    <span className="student-number">
+                      {index + 1}
+                    </span>
+
+                    <h3>{student.name}</h3>
+
+                  </div>
+
+                  <div className="student-actions">
+
+                    <button
+                      className={
+                        student.status === "Present"
+                          ? "present-btn selected"
+                          : "present-btn"
+                      }
+                      onClick={() =>
+                        handleStatusChange(student.id, "Present")
+                      }
+                    >
+                      Present
+                    </button>
+
+                    <button
+                      className={
+                        student.status === "Absent"
+                          ? "absent-btn selected"
+                          : "absent-btn"
+                      }
+                      onClick={() =>
+                        handleStatusChange(student.id, "Absent")
+                      }
+                    >
+                      Absent
+                    </button>
+
+                    <button
+                      className="remove-btn"
+                      onClick={() =>
+                        handleRemoveStudent(student.id)
+                      }
+                    >
+                      Remove
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          )}
+
+        </section>
+
+        <section className="management-section">
+
+          <h2>Attendance Management</h2>
+
+          <button
+            className="mark-all-btn"
+            onClick={handleMarkAllPresent}
+          >
+            Mark All Present
+          </button>
+
+          <button
+            className="reset-btn"
+            onClick={handleResetAttendance}
+          >
+            Reset Attendance
+          </button>
+
+        </section>
+
+        <footer className="attendance-footer">
+
+          Student Attendance Tracker | React Application
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+
+}
+
+export default App;
+Step 3: App.css
+Open src/App.css, delete everything and paste:
+
+
+css
+
+.attendance-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #17110B,
+    #302318,
+    #493522
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.attendance-wrapper {
+  width: 100%;
+  max-width: 950px;
+}
+
+.attendance-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.attendance-header h1 {
+  color: #E8CDA8;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.attendance-header p {
+  color: #BDA486;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.summary-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  padding: 23px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid #72563C;
+}
+
+.summary-card h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.summary-card p {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.total-card {
+  background: #403021;
+  color: #F5E6D0;
+}
+
+.present-card {
+  background: #343D2B;
+  color: #C7D5A6;
+}
+
+.absent-card {
+  background: #493027;
+  color: #F2BDA7;
+}
+
+.percentage-card,
+.add-student-section,
+.attendance-list-section,
+.management-section {
+  background: #291F16;
+  border: 1px solid #72563C;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+.percentage-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.percentage-heading h2,
+.add-student-section h2,
+.list-heading h2,
+.management-section h2 {
+  color: #E8CDA8;
+  font-size: 19px;
+}
+
+.percentage-heading span {
+  color: #E7B978;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: #55412D;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #A67C52,
+    #E8CDA8
+  );
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.percentage-card > p {
+  color: #BDA486;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.add-student-section h2 {
+  margin-bottom: 18px;
+}
+
+.add-student-section form {
+  display: flex;
+  gap: 12px;
+}
+
+.add-student-section input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  background: #403021;
+  border: 1px solid #80664B;
+  border-radius: 8px;
+  outline: none;
+  color: #F5E6D0;
+  font-size: 14px;
+}
+
+.add-student-section input::placeholder {
+  color: #BDA486;
+}
+
+.add-student-section input:focus {
+  border-color: #D6B58D;
+}
+
+.add-btn {
+  padding: 13px 20px;
+  background: #A67C52;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background: #D6B58D;
+  color: #302318;
+}
+
+.error-message {
+  color: #F2BDA7;
+  background: #493027;
+  padding: 11px;
+  margin-top: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.list-heading span {
+  color: #D6B58D;
+  background: #403021;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.student-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.student-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  background: #403021;
+  border: 1px solid #72563C;
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.student-number {
+  background: #70543A;
+  color: #F5E6D0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.student-info h3 {
+  color: #F5E6D0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.student-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.student-actions button {
+  border: none;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.present-btn {
+  background: #46533A;
+  color: #D3E4B8;
+}
+
+.present-btn.selected {
+  background: #A0B77A;
+  color: #1F2918;
+}
+
+.absent-btn {
+  background: #56392E;
+  color: #E9BDAA;
+}
+
+.absent-btn.selected {
+  background: #C58B73;
+  color: #321B14;
+}
+
+.remove-btn {
+  background: #783D31;
+  color: #F5D6C8;
+}
+
+.remove-btn:hover {
+  background: #A34F3E;
+}
+
+.empty-message {
+  background: #403021;
+  color: #BDA486;
+  text-align: center;
+  padding: 25px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.management-section h2 {
+  margin-bottom: 18px;
+}
+
+.mark-all-btn,
+.reset-btn {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  margin-right: 10px;
+  margin-bottom: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.mark-all-btn {
+  background: #68784E;
+  color: #F5F5E9;
+}
+
+.mark-all-btn:hover {
+  background: #8FA36D;
+  color: #1E2915;
+}
+
+.reset-btn {
+  background: #8A6246;
+  color: white;
+}
+
+.reset-btn:hover {
+  background: #B18A69;
+  color: #21180F;
+}
+
+.attendance-footer {
+  text-align: center;
+  color: #BDA486;
+  font-size: 12px;
+  padding: 15px 0;
+}
+
+@media (max-width: 700px) {
+  .summary-section {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 16px 8px;
+  }
+
+  .student-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .student-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .attendance-header h1 {
+    font-size: 24px;
+  }
+
+  .summary-card h3 {
+    font-size: 12px;
+  }
+
+  .summary-card p {
+    font-size: 25px;
+  }
+
+  .add-student-section form {
+    flex-direction: column;
+  }
+
+  .percentage-card,
+  .add-student-section,
+  .attendance-list-section,
+  .management-section {
+    padding: 18px;
+  }
+}
+Step 4: index.css
+Open src/index.css, remove everything and paste:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #17110B;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
