@@ -1,0 +1,689 @@
+App.js
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [studentName, setStudentName] = useState("");
+  const [studentEmail, setStudentEmail] = useState("");
+
+  const [selectedCourse, setSelectedCourse] = useState("");
+
+  const [enrolledCourses, setEnrolledCourses] = useState([]);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const courses = [
+    {
+      id: 1,
+      name: "React JS Development",
+      category: "Web Development",
+      duration: "8 Weeks",
+      level: "Intermediate",
+      description: "Learn React components, hooks, and modern frontend development."
+    },
+    {
+      id: 2,
+      name: "Python Programming",
+      category: "Programming",
+      duration: "6 Weeks",
+      level: "Beginner",
+      description: "Learn Python fundamentals, functions, and object-oriented programming."
+    },
+    {
+      id: 3,
+      name: "Java Programming",
+      category: "Programming",
+      duration: "8 Weeks",
+      level: "Intermediate",
+      description: "Learn Java syntax, classes, objects, and application development."
+    },
+    {
+      id: 4,
+      name: "Web Development",
+      category: "Web Development",
+      duration: "10 Weeks",
+      level: "Beginner",
+      description: "Learn HTML, CSS, JavaScript, and responsive website development."
+    },
+    {
+      id: 5,
+      name: "Data Science",
+      category: "Data Science",
+      duration: "12 Weeks",
+      level: "Advanced",
+      description: "Learn data analysis, visualization, and data science fundamentals."
+    },
+    {
+      id: 6,
+      name: "UI/UX Design",
+      category: "Design",
+      duration: "6 Weeks",
+      level: "Beginner",
+      description: "Learn user interface design and user experience principles."
+    }
+  ];
+
+  const handleEnroll = (e) => {
+
+    e.preventDefault();
+
+    if (!studentName.trim() || !studentEmail.trim()) {
+      setError("Please enter your name and email.");
+      setSuccess("");
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(studentEmail)) {
+      setError("Please enter a valid email address.");
+      setSuccess("");
+      return;
+    }
+
+    if (!selectedCourse) {
+      setError("Please select a course.");
+      setSuccess("");
+      return;
+    }
+
+    const course = courses.find(
+      item => item.id === Number(selectedCourse)
+    );
+
+    const alreadyEnrolled = enrolledCourses.some(
+      item => item.id === course.id
+    );
+
+    if (alreadyEnrolled) {
+      setError("You are already enrolled in this course.");
+      setSuccess("");
+      return;
+    }
+
+    setEnrolledCourses([
+      ...enrolledCourses,
+      {
+        ...course,
+        studentName,
+        studentEmail,
+        enrollmentDate: new Date().toLocaleDateString()
+      }
+    ]);
+
+    setSelectedCourse("");
+    setError("");
+    setSuccess("Successfully enrolled in " + course.name + "!");
+  };
+
+  const handleRemove = (id) => {
+
+    setEnrolledCourses(
+      enrolledCourses.filter(
+        course => course.id !== id
+      )
+    );
+
+    setSuccess("Course enrollment removed successfully.");
+    setError("");
+  };
+
+  return (
+
+    <div className="enrollment-container">
+
+      <div className="enrollment-wrapper">
+
+        <header className="enrollment-header">
+
+          <h1>Student Course Enrollment</h1>
+
+          <p>
+            Discover new skills and enroll in your
+            preferred courses.
+          </p>
+
+        </header>
+
+        <section className="student-card">
+
+          <h2>Student Details</h2>
+
+          <form onSubmit={handleEnroll}>
+
+            <div className="form-group">
+
+              <label>Student Name</label>
+
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={studentName}
+                onChange={(e) => setStudentName(e.target.value)}
+              />
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Email Address</label>
+
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                value={studentEmail}
+                onChange={(e) => setStudentEmail(e.target.value)}
+              />
+
+            </div>
+
+            <div className="form-group">
+
+              <label>Select Course</label>
+
+              <select
+                value={selectedCourse}
+                onChange={(e) => setSelectedCourse(e.target.value)}
+              >
+
+                <option value="">Choose a course</option>
+
+                {courses.map(course => (
+
+                  <option
+                    key={course.id}
+                    value={course.id}
+                  >
+                    {course.name}
+                  </option>
+
+                ))}
+
+              </select>
+
+            </div>
+
+            {error && (
+              <p className="error-message">{error}</p>
+            )}
+
+            {success && (
+              <p className="success-message">{success}</p>
+            )}
+
+            <button type="submit" className="enroll-btn">
+              Enroll in Course
+            </button>
+
+          </form>
+
+        </section>
+
+        <section className="available-section">
+
+          <h2>Available Courses</h2>
+
+          <div className="course-grid">
+
+            {courses.map(course => (
+
+              <div className="course-card" key={course.id}>
+
+                <span className="course-category">
+                  {course.category}
+                </span>
+
+                <h3>{course.name}</h3>
+
+                <p className="course-description">
+                  {course.description}
+                </p>
+
+                <div className="course-details">
+
+                  <p>
+                    <strong>Duration:</strong> {course.duration}
+                  </p>
+
+                  <p>
+                    <strong>Level:</strong> {course.level}
+                  </p>
+
+                </div>
+
+                <button
+                  className={
+                    enrolledCourses.some(item => item.id === course.id)
+                      ? "enrolled-btn"
+                      : "course-enroll-btn"
+                  }
+                  disabled={enrolledCourses.some(
+                    item => item.id === course.id
+                  )}
+                  onClick={() => setSelectedCourse(String(course.id))}
+                >
+                  {enrolledCourses.some(item => item.id === course.id)
+                    ? "Already Enrolled"
+                    : "Select Course"}
+                </button>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </section>
+
+        <section className="enrolled-section">
+
+          <div className="enrolled-heading">
+
+            <h2>My Enrolled Courses</h2>
+
+            <span className="course-count">
+              {enrolledCourses.length} Courses
+            </span>
+
+          </div>
+
+          {enrolledCourses.length === 0 ? (
+
+            <div className="empty-message">
+              You have not enrolled in any courses yet.
+            </div>
+
+          ) : (
+
+            enrolledCourses.map(course => (
+
+              <div className="enrolled-course" key={course.id}>
+
+                <div className="enrolled-course-info">
+
+                  <h3>{course.name}</h3>
+
+                  <p>Student: {course.studentName}</p>
+
+                  <p>Email: {course.studentEmail}</p>
+
+                  <p>Duration: {course.duration}</p>
+
+                  <p>Enrollment Date: {course.enrollmentDate}</p>
+
+                </div>
+
+                <button
+                  className="remove-btn"
+                  onClick={() => handleRemove(course.id)}
+                >
+                  Remove
+                </button>
+
+              </div>
+
+            ))
+
+          )}
+
+        </section>
+
+        <footer className="enrollment-footer">
+          Course Enrollment System | React Application
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+}
+
+export default App;
+Step 3: App.css
+Open src/App.css, remove the existing code and paste:
+
+
+css
+
+.enrollment-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #160D05,
+    #301908,
+    #48240B
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.enrollment-wrapper {
+  width: 100%;
+  max-width: 950px;
+}
+
+.enrollment-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.enrollment-header h1 {
+  color: #FDBA74;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.enrollment-header p {
+  color: #D6A078;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.student-card,
+.available-section,
+.enrolled-section {
+  background: #24170D;
+  border: 1px solid #70401F;
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.student-card h2,
+.available-section h2,
+.enrolled-section h2 {
+  color: #FDBA74;
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  color: #FFEDD5;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 13px;
+  background: #392313;
+  border: 1px solid #80502C;
+  border-radius: 8px;
+  outline: none;
+  color: #FFF7ED;
+  font-size: 14px;
+}
+
+.form-group input::placeholder {
+  color: #C99B75;
+}
+
+.form-group select option {
+  background: #392313;
+  color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #FB923C;
+}
+
+.enroll-btn {
+  width: 100%;
+  padding: 14px;
+  background: #EA580C;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.enroll-btn:hover {
+  background: #FDBA74;
+  color: #301908;
+}
+
+.error-message {
+  color: #FCA5A5;
+  background: #481D17;
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.success-message {
+  color: #BBF7D0;
+  background: #193B26;
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.course-card {
+  background: #392313;
+  border: 1px solid #80502C;
+  border-radius: 12px;
+  padding: 20px;
+  transition: 0.3s;
+}
+
+.course-card:hover {
+  border-color: #FB923C;
+  transform: translateY(-3px);
+}
+
+.course-category {
+  display: inline-block;
+  background: #5C3218;
+  color: #FDBA74;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin-bottom: 13px;
+}
+
+.course-card h3 {
+  color: #FFEDD5;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.course-description {
+  color: #D6A078;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 62px;
+}
+
+.course-details {
+  margin: 15px 0;
+  border-top: 1px solid #70401F;
+  padding-top: 12px;
+}
+
+.course-details p {
+  color: #FED7AA;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.course-details strong {
+  color: #FDBA74;
+}
+
+.course-enroll-btn,
+.enrolled-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.course-enroll-btn {
+  background: #EA580C;
+  color: white;
+}
+
+.course-enroll-btn:hover {
+  background: #FDBA74;
+  color: #301908;
+}
+
+.enrolled-btn {
+  background: #285332;
+  color: #BBF7D0;
+  cursor: not-allowed;
+}
+
+.enrolled-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.enrolled-heading h2 {
+  margin-bottom: 0;
+}
+
+.course-count {
+  background: #5C3218;
+  color: #FDBA74;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.empty-message {
+  background: #392313;
+  color: #D6A078;
+  text-align: center;
+  padding: 25px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.enrolled-course {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  background: #392313;
+  border: 1px solid #80502C;
+  border-radius: 10px;
+  padding: 17px;
+  margin-bottom: 12px;
+}
+
+.enrolled-course-info h3 {
+  color: #FDBA74;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.enrolled-course-info p {
+  color: #FED7AA;
+  font-size: 12px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.remove-btn {
+  background: #7F1D1D;
+  color: white;
+  border: none;
+  padding: 10px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.remove-btn:hover {
+  background: #B91C1C;
+}
+
+.enrollment-footer {
+  text-align: center;
+  color: #C99B75;
+  font-size: 12px;
+  padding: 15px 0;
+}
+
+@media (max-width: 650px) {
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .enrollment-header h1 {
+    font-size: 25px;
+  }
+
+  .student-card,
+  .available-section,
+  .enrolled-section {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .enrolled-course {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+Step 4: index.css
+Open src/index.css and replace everything:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #160D05;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
