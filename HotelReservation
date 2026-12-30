@@ -1,0 +1,1055 @@
+App.js
+
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [guestName, setGuestName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [roomType, setRoomType] = useState("Deluxe");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("2");
+  const [booking, setBooking] = useState(null);
+
+  const today = new Date().toISOString().split("T")[0];
+
+  // Room prices per night per guest
+
+  const roomPrices = {
+    Standard: 2500,
+    Deluxe: 4000,
+    Suite: 7000,
+    Presidential: 12000
+  };
+
+  // Calculate number of nights
+
+  const calculateNights = () => {
+
+    if (!checkIn || !checkOut) {
+      return 0;
+    }
+
+    const start = new Date(checkIn + "T00:00:00");
+    const end = new Date(checkOut + "T00:00:00");
+
+    const difference = end - start;
+
+    return Math.round(
+      difference / (1000 * 60 * 60 * 24)
+    );
+
+  };
+
+  // Calculate total amount
+
+  const calculateTotal = () => {
+
+    return (
+      roomPrices[roomType] *
+      calculateNights() *
+      Number(guests)
+    );
+
+  };
+
+  // Handle hotel reservation
+
+  const handleBooking = (e) => {
+
+    e.preventDefault();
+
+    // Validate required fields
+
+    if (
+      !guestName.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !checkIn ||
+      !checkOut
+    ) {
+
+      alert("Please fill in all the required details.");
+
+      return;
+    }
+
+    // Email validation
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+      alert("Please enter a valid email address.");
+
+      return;
+    }
+
+    // Phone validation
+
+    if (!/^\d{10}$/.test(phone)) {
+
+      alert("Please enter a valid 10-digit phone number.");
+
+      return;
+    }
+
+    // Date validation
+
+    if (checkIn < today) {
+
+      alert("Check-in date cannot be in the past.");
+
+      return;
+    }
+
+    if (checkOut <= checkIn) {
+
+      alert("Check-out date must be after check-in date.");
+
+      return;
+    }
+
+    // Calculate reservation details
+
+    const nights = calculateNights();
+    const total = calculateTotal();
+
+    // JavaScript Confirmation Dialog
+
+    const confirmation = window.confirm(
+
+      "WELCOME TO THE GRAND REGALIA!\n\n" +
+
+      "Please confirm your reservation.\n\n" +
+
+      "Guest Name: " + guestName +
+      "\nRoom Type: " + roomType +
+      "\nCheck-in: " + checkIn +
+      "\nCheck-out: " + checkOut +
+      "\nNumber of Nights: " + nights +
+      "\nNumber of Guests: " + guests +
+      "\nTotal Amount: Rs. " + total +
+
+      "\n\nDo you want to continue?"
+
+    );
+
+    if (!confirmation) {
+
+      alert("Your reservation has been cancelled.");
+
+      return;
+    }
+
+    // JavaScript Prompt Dialog
+
+    const paymentMethod = window.prompt(
+
+      "Select your preferred payment method:\n\n" +
+
+      "1. UPI\n" +
+      "2. Credit Card\n" +
+      "3. Debit Card\n" +
+      "4. Net Banking"
+
+    );
+
+    if (!paymentMethod || !paymentMethod.trim()) {
+
+      alert("Reservation cancelled. Payment method was not provided.");
+
+      return;
+    }
+
+    // Generate booking details
+
+    const newBooking = {
+
+      bookingId: "HTL" + Date.now().toString().slice(-7),
+
+      guestName: guestName,
+      email: email,
+      phone: phone,
+      roomType: roomType,
+      checkIn: checkIn,
+      checkOut: checkOut,
+      guests: guests,
+      nights: nights,
+      total: total,
+      paymentMethod: paymentMethod.trim()
+
+    };
+
+    // Update screen dynamically
+
+    setBooking(newBooking);
+
+    // JavaScript Alert Dialog
+
+    alert(
+
+      "RESERVATION SUCCESSFUL!\n\n" +
+
+      "Welcome to The Grand Regalia.\n\n" +
+
+      "Booking ID: " + newBooking.bookingId +
+
+      "\nGuest Name: " + newBooking.guestName +
+
+      "\nRoom Type: " + newBooking.roomType +
+
+      "\nTotal Amount: Rs. " + newBooking.total +
+
+      "\n\nYour reservation details are ready."
+
+    );
+
+  };
+
+  // Reset reservation form
+
+  const handleReset = () => {
+
+    const confirmation = window.confirm(
+
+      "Are you sure you want to reset the reservation form?"
+
+    );
+
+    if (confirmation) {
+
+      setGuestName("");
+      setEmail("");
+      setPhone("");
+      setRoomType("Deluxe");
+      setCheckIn("");
+      setCheckOut("");
+      setGuests("2");
+      setBooking(null);
+
+      alert("Reservation form has been reset successfully.");
+
+    }
+
+  };
+
+  return (
+
+    <div className="hotel-container">
+
+      <div className="hotel-wrapper">
+
+        {/* HOTEL HEADER */}
+
+        <header className="hotel-header">
+
+          <h1>THE GRAND REGALIA</h1>
+
+          <p>
+            A Luxury Hotel Experience
+          </p>
+
+          <div className="header-line"></div>
+
+          <h2>Hotel Reservation System</h2>
+
+          <p>
+            Discover elegance. Experience comfort.
+          </p>
+
+        </header>
+
+        {/* RESERVATION FORM */}
+
+        <section className="reservation-card">
+
+          <div className="card-heading">
+
+            <h2>Reserve Your Stay</h2>
+
+            <p>
+              Enter your details to book your luxury stay.
+            </p>
+
+          </div>
+
+          <form onSubmit={handleBooking}>
+
+            {/* GUEST NAME */}
+
+            <div className="form-group">
+
+              <label>Guest Name</label>
+
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                required
+              />
+
+            </div>
+
+            {/* EMAIL AND PHONE */}
+
+            <div className="form-row">
+
+              <div className="form-group">
+
+                <label>Email Address</label>
+
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+
+              </div>
+
+              <div className="form-group">
+
+                <label>Phone Number</label>
+
+                <input
+                  type="tel"
+                  placeholder="10-digit phone number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  maxLength="10"
+                  required
+                />
+
+              </div>
+
+            </div>
+
+            {/* ROOM TYPE */}
+
+            <div className="form-group">
+
+              <label>Select Room Type</label>
+
+              <select
+                value={roomType}
+                onChange={(e) => setRoomType(e.target.value)}
+              >
+
+                <option value="Standard">Standard Room</option>
+
+                <option value="Deluxe">Deluxe Room</option>
+
+                <option value="Suite">Suite Room</option>
+
+                <option value="Presidential">
+                  Presidential Suite
+                </option>
+
+              </select>
+
+            </div>
+
+            {/* CHECK IN AND CHECK OUT */}
+
+            <div className="form-row">
+
+              <div className="form-group">
+
+                <label>Check-in Date</label>
+
+                <input
+                  type="date"
+                  min={today}
+                  value={checkIn}
+                  onChange={(e) => {
+                    setCheckIn(e.target.value);
+                    setCheckOut("");
+                  }}
+                  required
+                />
+
+              </div>
+
+              <div className="form-group">
+
+                <label>Check-out Date</label>
+
+                <input
+                  type="date"
+                  min={checkIn || today}
+                  value={checkOut}
+                  onChange={(e) => setCheckOut(e.target.value)}
+                  required
+                />
+
+              </div>
+
+            </div>
+
+            {/* NUMBER OF GUESTS */}
+
+            <div className="form-group">
+
+              <label>Number of Guests</label>
+
+              <select
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
+              >
+
+                <option value="1">1 Guest</option>
+
+                <option value="2">2 Guests</option>
+
+                <option value="3">3 Guests</option>
+
+                <option value="4">4 Guests</option>
+
+                <option value="5">5 Guests</option>
+
+              </select>
+
+            </div>
+
+            {/* PRICE SUMMARY */}
+
+            <div className="price-section">
+
+              <h3>Reservation Summary</h3>
+
+              <div className="price-row">
+
+                <span>Room Type</span>
+
+                <strong>{roomType}</strong>
+
+              </div>
+
+              <div className="price-row">
+
+                <span>Price Per Night / Guest</span>
+
+                <strong>
+                  Rs. {roomPrices[roomType].toLocaleString("en-IN")}
+                </strong>
+
+              </div>
+
+              <div className="price-row">
+
+                <span>Number of Nights</span>
+
+                <strong>{calculateNights()}</strong>
+
+              </div>
+
+              <div className="price-row">
+
+                <span>Number of Guests</span>
+
+                <strong>{guests}</strong>
+
+              </div>
+
+              <div className="total-price">
+
+                <span>Estimated Total</span>
+
+                <h2>
+                  Rs. {calculateTotal().toLocaleString("en-IN")}
+                </h2>
+
+              </div>
+
+              <p className="price-note">
+                Total amount is calculated based on room type,
+                number of nights and guests.
+              </p>
+
+            </div>
+
+            {/* BUTTONS */}
+
+            <div className="button-group">
+
+              <button
+                type="submit"
+                className="reserve-btn"
+              >
+                Reserve Your Room
+              </button>
+
+              <button
+                type="button"
+                className="reset-btn"
+                onClick={handleReset}
+              >
+                Reset Form
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+
+        {/* BOOKING CONFIRMATION */}
+
+        {booking && (
+
+          <section className="confirmation-card">
+
+            <div className="confirmation-heading">
+
+              <h2>Reservation Confirmed</h2>
+
+              <p>
+                Your stay at The Grand Regalia has been recorded.
+              </p>
+
+            </div>
+
+            {/* BOOKING ID */}
+
+            <div className="booking-reference">
+
+              <span>Booking Reference Number</span>
+
+              <h2>{booking.bookingId}</h2>
+
+            </div>
+
+            {/* BOOKING DETAILS */}
+
+            <div className="booking-details">
+
+              <div>
+
+                <span>Guest Name</span>
+
+                <h3>{booking.guestName}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Email Address</span>
+
+                <h3>{booking.email}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Phone Number</span>
+
+                <h3>{booking.phone}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Room Type</span>
+
+                <h3>{booking.roomType}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Check-in Date</span>
+
+                <h3>{booking.checkIn}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Check-out Date</span>
+
+                <h3>{booking.checkOut}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Number of Nights</span>
+
+                <h3>{booking.nights}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Number of Guests</span>
+
+                <h3>{booking.guests}</h3>
+
+              </div>
+
+              <div>
+
+                <span>Payment Method</span>
+
+                <h3>{booking.paymentMethod}</h3>
+
+              </div>
+
+            </div>
+
+            {/* TOTAL AMOUNT */}
+
+            <div className="confirmed-total">
+
+              Total Amount: Rs. {booking.total.toLocaleString("en-IN")}
+
+            </div>
+
+          </section>
+
+        )}
+
+        {/* FOOTER */}
+
+        <footer className="hotel-footer">
+
+          THE GRAND REGALIA
+
+          <p>
+            Luxury | Comfort | Elegance
+          </p>
+
+          <p>
+            Hotel Reservation System | React Application
+          </p>
+
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+
+}
+
+export default App;
+
+
+App.css
+
+/* MAIN BACKGROUND */
+
+.hotel-container {
+  min-height: 100vh;
+  background: linear-gradient(
+    135deg,
+    #230813,
+    #310D1C,
+    #511B30
+  );
+  padding: 40px 15px;
+  display: flex;
+  justify-content: center;
+}
+
+.hotel-wrapper {
+  width: 100%;
+  max-width: 850px;
+}
+
+/* HEADER */
+
+.hotel-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.hotel-header h1 {
+  color: #D9BC83;
+  font-size: 36px;
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+  font-family: Georgia, serif;
+}
+
+.hotel-header p {
+  color: #D8BCA9;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.header-line {
+  width: 100px;
+  height: 2px;
+  background: #D9BC83;
+  margin: 22px auto;
+}
+
+.hotel-header h2 {
+  color: #F3E6D0;
+  font-size: 23px;
+  font-family: Georgia, serif;
+  letter-spacing: 1px;
+}
+
+/* RESERVATION CARD */
+
+.reservation-card,
+.confirmation-card {
+  background: #4B1B2B;
+  border: 1px solid #A98759;
+  border-radius: 15px;
+  padding: 30px;
+  margin-bottom: 25px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+
+.card-heading {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #795064;
+  margin-bottom: 25px;
+}
+
+.card-heading h2 {
+  color: #D9BC83;
+  font-size: 23px;
+  font-family: Georgia, serif;
+  margin-bottom: 8px;
+}
+
+.card-heading p {
+  color: #D8BCA9;
+  font-size: 13px;
+}
+
+/* FORM ELEMENTS */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #E5CC9C;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 14px;
+  background: #F2E9DA;
+  border: 1px solid #C9AE83;
+  border-radius: 7px;
+  color: #49202A;
+  outline: none;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.form-group input::placeholder {
+  color: #987A70;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #E6C77F;
+  box-shadow: 0 0 7px rgba(217, 188, 131, 0.45);
+}
+
+.form-group select option {
+  background: #F2E9DA;
+  color: #49202A;
+}
+
+.form-group input[type="date"] {
+  color-scheme: light;
+}
+
+.form-row {
+  display: flex;
+  gap: 18px;
+}
+
+/* PRICE SUMMARY */
+
+.price-section {
+  background: #351321;
+  border: 1px solid #A98759;
+  border-radius: 10px;
+  padding: 22px;
+  margin: 12px 0 24px;
+}
+
+.price-section h3 {
+  color: #D9BC83;
+  font-size: 19px;
+  font-family: Georgia, serif;
+  margin-bottom: 18px;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #684052;
+}
+
+.price-row span {
+  color: #D8BCA9;
+  font-size: 13px;
+}
+
+.price-row strong {
+  color: #F3E6D0;
+  font-size: 13px;
+  text-align: right;
+}
+
+.total-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 15px;
+}
+
+.total-price span {
+  color: #D9BC83;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.total-price h2 {
+  color: #E8C98E;
+  font-size: 25px;
+  font-family: Georgia, serif;
+}
+
+.price-note {
+  color: #C9ADAA;
+  font-size: 11px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+/* BUTTONS */
+
+.button-group {
+  display: flex;
+  gap: 13px;
+}
+
+.reserve-btn,
+.reset-btn {
+  flex: 1;
+  padding: 15px;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reserve-btn {
+  background: #D9BC83;
+  color: #310D1C;
+}
+
+.reserve-btn:hover {
+  background: #F0D9A7;
+  transform: translateY(-2px);
+}
+
+.reset-btn {
+  background: #702C46;
+  color: #F3E6D0;
+  border: 1px solid #A98759;
+}
+
+.reset-btn:hover {
+  background: #8C3A59;
+}
+
+/* CONFIRMATION CARD */
+
+.confirmation-card {
+  border: 1px solid #D9BC83;
+  background: #3A1423;
+}
+
+.confirmation-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.confirmation-heading h2 {
+  color: #D9BC83;
+  font-size: 25px;
+  font-family: Georgia, serif;
+  margin-bottom: 9px;
+}
+
+.confirmation-heading p {
+  color: #D8BCA9;
+  font-size: 13px;
+}
+
+/* BOOKING REFERENCE */
+
+.booking-reference {
+  background: #F2E9DA;
+  border: 1px solid #D9BC83;
+  border-radius: 9px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.booking-reference span {
+  color: #795064;
+  font-size: 12px;
+}
+
+.booking-reference h2 {
+  color: #49202A;
+  font-size: 25px;
+  margin-top: 9px;
+  letter-spacing: 2px;
+}
+
+/* BOOKING DETAILS */
+
+.booking-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.booking-details > div {
+  background: #542135;
+  border: 1px solid #795064;
+  padding: 16px;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.booking-details span {
+  color: #D9BC83;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.booking-details h3 {
+  color: #F3E6D0;
+  font-size: 14px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* CONFIRMED TOTAL */
+
+.confirmed-total {
+  margin-top: 22px;
+  padding: 18px;
+  background: #D9BC83;
+  color: #310D1C;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+/* FOOTER */
+
+.hotel-footer {
+  text-align: center;
+  color: #D8BCA9;
+  font-size: 12px;
+  padding: 20px 0;
+  line-height: 1.9;
+  letter-spacing: 0.5px;
+}
+
+.hotel-footer p {
+  color: #D9BC83;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+  .hotel-header h1 {
+    font-size: 27px;
+    letter-spacing: 4px;
+  }
+
+  .hotel-header h2 {
+    font-size: 19px;
+  }
+
+  .reservation-card,
+  .confirmation-card {
+    padding: 19px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .button-group {
+    flex-direction: column;
+  }
+
+  .booking-details {
+    grid-template-columns: 1fr;
+  }
+
+  .total-price h2 {
+    font-size: 19px;
+  }
+
+  .total-price span {
+    font-size: 12px;
+  }
+
+}
+
+
+index.css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #230813;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
