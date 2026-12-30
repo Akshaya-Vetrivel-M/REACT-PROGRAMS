@@ -1,0 +1,786 @@
+App.js 
+
+import React, { useState } from "react";
+import "./App.css";
+
+function App() {
+
+  const [question, setQuestion] = useState(
+    "Which programming language do you prefer?"
+  );
+
+  const [options, setOptions] = useState([
+    { id: 1, name: "JavaScript", votes: 0 },
+    { id: 2, name: "Python", votes: 0 },
+    { id: 3, name: "Java", votes: 0 },
+    { id: 4, name: "C++", votes: 0 }
+  ]);
+
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [hasVoted, setHasVoted] = useState(false);
+
+  const [newQuestion, setNewQuestion] = useState("");
+  const [newOption, setNewOption] = useState("");
+
+  const [showResults, setShowResults] = useState(false);
+
+  const totalVotes = options.reduce(
+    (total, option) => total + option.votes,
+    0
+  );
+
+  // Submit vote
+  const handleVote = () => {
+
+    if (selectedOption === null) {
+      alert("Please select an option before voting.");
+      return;
+    }
+
+    setOptions(previousOptions =>
+      previousOptions.map(option =>
+        option.id === selectedOption
+          ? { ...option, votes: option.votes + 1 }
+          : option
+      )
+    );
+
+    setHasVoted(true);
+    setShowResults(true);
+  };
+
+  // Add new voting option
+  const handleAddOption = (e) => {
+
+    e.preventDefault();
+
+    if (!newOption.trim()) {
+      alert("Please enter an option.");
+      return;
+    }
+
+    const exists = options.some(
+      option =>
+        option.name.toLowerCase() ===
+        newOption.trim().toLowerCase()
+    );
+
+    if (exists) {
+      alert("This option already exists.");
+      return;
+    }
+
+    setOptions(previousOptions => [
+      ...previousOptions,
+      {
+        id: Date.now(),
+        name: newOption.trim(),
+        votes: 0
+      }
+    ]);
+
+    setNewOption("");
+  };
+
+  // Create new poll
+  const handleNewPoll = (e) => {
+
+    e.preventDefault();
+
+    if (!newQuestion.trim()) {
+      alert("Please enter a poll question.");
+      return;
+    }
+
+    setQuestion(newQuestion.trim());
+
+    setOptions([
+      { id: 1, name: "Option 1", votes: 0 },
+      { id: 2, name: "Option 2", votes: 0 }
+    ]);
+
+    setSelectedOption(null);
+    setHasVoted(false);
+    setShowResults(false);
+    setNewQuestion("");
+    setNewOption("");
+  };
+
+  // Reset all votes
+  const handleReset = () => {
+
+    setOptions(previousOptions =>
+      previousOptions.map(option => ({
+        ...option,
+        votes: 0
+      }))
+    );
+
+    setSelectedOption(null);
+    setHasVoted(false);
+    setShowResults(false);
+  };
+
+  // Remove an option
+  const handleRemoveOption = (id) => {
+
+    if (options.length <= 2) {
+      alert("At least two options are required.");
+      return;
+    }
+
+    if (selectedOption === id) {
+      setSelectedOption(null);
+    }
+
+    setOptions(previousOptions =>
+      previousOptions.filter(option => option.id !== id)
+    );
+  };
+
+  return (
+
+    <div className="poll-container">
+
+      <div className="poll-card">
+
+        <header className="poll-header">
+
+          <h1>ClassPoll</h1>
+
+          <p>Real-Time Classroom Polling System</p>
+
+          <span className="live-status">LIVE POLL</span>
+
+        </header>
+
+        <section className="question-section">
+
+          <label>CLASSROOM QUESTION</label>
+
+          <h2>{question}</h2>
+
+        </section>
+
+        <section className="voting-section">
+
+          <h3>Select Your Answer</h3>
+
+          <div className="options-list">
+
+            {options.map(option => (
+
+              <button
+                key={option.id}
+                className={
+                  selectedOption === option.id
+                    ? "poll-option active"
+                    : "poll-option"
+                }
+                onClick={() => {
+                  if (!hasVoted) {
+                    setSelectedOption(option.id);
+                  }
+                }}
+                disabled={hasVoted}
+              >
+
+                <span className="radio-circle">
+                  {selectedOption === option.id ? "●" : "○"}
+                </span>
+
+                <span>{option.name}</span>
+
+              </button>
+
+            ))}
+
+          </div>
+
+          {!hasVoted && (
+
+            <button
+              className="vote-btn"
+              onClick={handleVote}
+            >
+              Submit Vote
+            </button>
+
+          )}
+
+          {hasVoted && (
+
+            <div className="vote-success">
+              Your vote has been recorded successfully.
+            </div>
+
+          )}
+
+        </section>
+
+        <section className="results-section">
+
+          <div className="results-heading">
+
+            <h3>Live Poll Results</h3>
+
+            <span>{totalVotes} Total Votes</span>
+
+          </div>
+
+          {options.map(option => {
+
+            const percentage =
+              totalVotes === 0
+                ? 0
+                : (option.votes / totalVotes) * 100;
+
+            return (
+
+              <div className="result-item" key={option.id}>
+
+                <div className="result-info">
+
+                  <span>{option.name}</span>
+
+                  <span>
+                    {option.votes} votes ({percentage.toFixed(1)}%)
+                  </span>
+
+                </div>
+
+                <div className="progress-track">
+
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: percentage + "%"
+                    }}
+                  ></div>
+
+                </div>
+
+              </div>
+
+            );
+
+          })}
+
+        </section>
+
+        <section className="admin-section">
+
+          <h3>Poll Management</h3>
+
+          <form onSubmit={handleAddOption}>
+
+            <input
+              type="text"
+              placeholder="Enter a new voting option"
+              value={newOption}
+              onChange={(e) => setNewOption(e.target.value)}
+            />
+
+            <button type="submit" className="add-btn">
+              Add Option
+            </button>
+
+          </form>
+
+          <div className="manage-options">
+
+            <h4>Manage Existing Options</h4>
+
+            {options.map(option => (
+
+              <div className="manage-option" key={option.id}>
+
+                <span>{option.name}</span>
+
+                <button
+                  type="button"
+                  onClick={() => handleRemoveOption(option.id)}
+                >
+                  Remove
+                </button>
+
+              </div>
+
+            ))}
+
+          </div>
+
+          <form onSubmit={handleNewPoll}>
+
+            <input
+              type="text"
+              placeholder="Enter a new poll question"
+              value={newQuestion}
+              onChange={(e) => setNewQuestion(e.target.value)}
+            />
+
+            <button type="submit" className="new-poll-btn">
+              Create New Poll
+            </button>
+
+          </form>
+
+          <button
+            className="reset-btn"
+            onClick={handleReset}
+          >
+            Reset All Votes
+          </button>
+
+        </section>
+
+        <footer className="poll-footer">
+          Classroom Polling Application | React
+        </footer>
+
+      </div>
+
+    </div>
+
+  );
+}
+
+export default App;
+Step 3: App.css – Yellow theme styling
+Open src/App.css, remove everything and paste:
+
+
+css
+
+.poll-container {
+  min-height: 100vh;
+
+  background: linear-gradient(
+    135deg,
+    #171306,
+    #30250B,
+    #4A390D
+  );
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 35px 15px;
+}
+
+.poll-card {
+  width: 100%;
+  max-width: 650px;
+
+  background: #241E10;
+
+  border: 1px solid #80651F;
+
+  border-radius: 20px;
+
+  padding: 35px;
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.poll-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.poll-header h1 {
+  color: #FDE68A;
+  font-size: 34px;
+}
+
+.poll-header p {
+  color: #D6B95F;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.live-status {
+  display: inline-block;
+
+  background: #493B16;
+
+  color: #FDE68A;
+
+  padding: 7px 16px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: bold;
+
+  margin-top: 15px;
+
+  border: 1px solid #B58C25;
+}
+
+.question-section {
+  background: #393018;
+
+  padding: 22px;
+
+  border-radius: 12px;
+
+  margin-bottom: 25px;
+
+  border-left: 4px solid #EAB308;
+}
+
+.question-section label {
+  color: #FDE68A;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.question-section h2 {
+  color: #FEF3C7;
+  font-size: 21px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.voting-section h3,
+.results-section h3,
+.admin-section h3 {
+  color: #FDE68A;
+  font-size: 17px;
+  margin-bottom: 17px;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.poll-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+
+  background: #382F19;
+
+  border: 1px solid #80651F;
+
+  border-radius: 10px;
+
+  padding: 15px;
+
+  color: #FEF3C7;
+
+  text-align: left;
+
+  font-size: 15px;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.poll-option:hover:not(:disabled) {
+  background: #51421E;
+  border-color: #EAB308;
+}
+
+.poll-option.active {
+  background: #594719;
+  border: 2px solid #FACC15;
+}
+
+.poll-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.radio-circle {
+  color: #FDE68A;
+  font-size: 19px;
+}
+
+.vote-btn,
+.add-btn,
+.new-poll-btn,
+.reset-btn {
+  width: 100%;
+
+  padding: 13px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: bold;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.vote-btn {
+  background: #D4A017;
+  color: #211806;
+  margin-top: 20px;
+}
+
+.vote-btn:hover {
+  background: #FDE047;
+}
+
+.vote-success {
+  background: #263B25;
+  color: #BBF7D0;
+
+  padding: 13px;
+
+  text-align: center;
+
+  border-radius: 8px;
+
+  margin-top: 18px;
+
+  font-size: 13px;
+}
+
+.results-section {
+  margin-top: 35px;
+
+  padding: 22px;
+
+  background: #332A16;
+
+  border-radius: 12px;
+}
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.results-heading h3 {
+  margin-bottom: 0;
+}
+
+.results-heading span {
+  color: #FDE68A;
+  font-size: 12px;
+}
+
+.result-item {
+  margin-bottom: 20px;
+}
+
+.result-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  color: #FEF3C7;
+
+  font-size: 13px;
+
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+
+  background: #5B4A20;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #CA8A04,
+    #FDE047
+  );
+
+  border-radius: 20px;
+
+  transition: width 0.4s ease;
+}
+
+.admin-section {
+  margin-top: 30px;
+
+  background: #332A16;
+
+  padding: 22px;
+
+  border-radius: 12px;
+}
+
+.admin-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin-bottom: 17px;
+}
+
+.admin-section input {
+  width: 100%;
+
+  padding: 13px;
+
+  background: #44371C;
+
+  border: 1px solid #91732A;
+
+  border-radius: 8px;
+
+  color: white;
+
+  outline: none;
+
+  font-size: 14px;
+}
+
+.admin-section input::placeholder {
+  color: #D6BD79;
+}
+
+.admin-section input:focus {
+  border-color: #FACC15;
+}
+
+.add-btn {
+  background: #A77B12;
+  color: white;
+}
+
+.new-poll-btn {
+  background: #D4A017;
+  color: #211806;
+}
+
+.reset-btn {
+  background: #57451D;
+  color: #FDE68A;
+
+  border: 1px solid #9A7A2C;
+}
+
+.add-btn:hover,
+.new-poll-btn:hover {
+  background: #FDE047;
+  color: #30220B;
+}
+
+.reset-btn:hover {
+  background: #715A24;
+}
+
+.manage-options {
+  margin: 20px 0;
+}
+
+.manage-options h4 {
+  color: #FDE68A;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.manage-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  background: #44371C;
+
+  border: 1px solid #80651F;
+
+  border-radius: 8px;
+
+  padding: 11px;
+
+  margin-bottom: 9px;
+
+  color: #FEF3C7;
+
+  font-size: 13px;
+}
+
+.manage-option button {
+  background: #7F1D1D;
+  color: white;
+
+  border: none;
+  border-radius: 6px;
+
+  padding: 7px 11px;
+
+  cursor: pointer;
+}
+
+.manage-option button:hover {
+  background: #B91C1C;
+}
+
+.poll-footer {
+  text-align: center;
+
+  color: #C5A94F;
+
+  font-size: 12px;
+
+  margin-top: 25px;
+}
+
+@media (max-width: 500px) {
+  .poll-card {
+    padding: 22px;
+  }
+
+  .question-section h2 {
+    font-size: 18px;
+  }
+
+  .result-info {
+    font-size: 11px;
+  }
+}
+Step 4: index.css
+Open src/index.css and replace everything:
+
+
+css
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #171306;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
